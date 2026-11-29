@@ -2,7 +2,7 @@
 
 [Open the demo](https://matt-c-portfolio.github.io/study-desk-lite/) — no installation needed.
 
-[Read the final report (PDF)](report/Matt_Carey_Study_Desk_Lite_Report.pdf).
+[Read the final report (PDF)](report/Matt_Carey_Final_Project.pdf).
 
 A DATA 785 project comparing local DeepSeek models with OpenAI for lecture study
 guides and question answering. Includes ten lectures and their saved results.
