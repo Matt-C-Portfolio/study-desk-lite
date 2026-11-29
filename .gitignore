@@ -41,3 +41,4 @@ models/**/.cache/
 .DS_Store
 Thumbs.db
 /report/report.tex
+/report/figures/*.pdf
