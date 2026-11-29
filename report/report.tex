@@ -1,0 +1,426 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+% Allow figures to share pages with text instead of waiting for a float page.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\intextsep}{12pt plus 2pt minus 2pt}
+
+% Compact title block; body text and margins retain their original sizes.
+\makeatletter
+\renewcommand{\maketitle}{%
+  \begin{center}
+    {\Large\bfseries\@title\par}
+    \medskip
+    {\normalsize\@author\par}
+  \end{center}
+}
+\makeatother
+
+\title{Study Desk Lite: Comparing Local Language Models and OpenAI\\
+for Lecture Study Guides and Question Answering}
+\author{Matt Carey\\DATA 785: Deep Learning}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+YouTube, television, online articles, and other digital media give people immediate
+access to information about almost any subject. People move between tutorials,
+news, and entertainment, encountering useful information alongside material
+consumed casually. The volume and pace of that consumption can make it difficult
+to organize useful material for later. An idea may become relevant months after
+it was encountered, when a person remembers the explanation but not where to
+find it.
+
+This creates an opportunity for a personal reference assistant built around
+resources the user chooses to keep: a library shaped by personal interests and
+practical needs that can be consulted through natural-language questions.
+It could include resources about replacing an air filter in a 2016 Chevrolet
+Suburban, making woodworking joints, learning game
+strategies, or deciphering a crypto influencer's financial advice on the latest
+memecoin that is ``not financial advice.'' Linking answers to source passages
+would let users revisit the original discussion and its context.
+
+Study Desk Lite explores this idea using video transcripts to generate structured
+study guides, organize extracted concepts into a concept graph, and answer
+questions across the collection. The project compares three sizes of local
+DeepSeek models with OpenAI across four answering modes: model only, transcript retrieval,
+graph retrieval, and combined transcript and graph retrieval. The experiments
+characterize practical tradeoffs in runtime, execution reliability, estimated API
+cost, and the form of the generated outputs.
+
+The evaluation uses ten MIT OpenCourseWare computing lectures, providing a
+consistent collection with explicit reuse terms. The corpus retains attribution and
+\href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{Creative Commons
+Attribution--NonCommercial--ShareAlike 4.0 (CC BY-NC-SA 4.0)} notices, with separately
+credited material subject to its own terms~\cite{ocw-license}. Source and licensing
+information are preserved with the dataset and derived materials.
+
+\section{Data and System Design}
+\subsection{Video Collection and Source Material}
+The selected lectures cover introductory programming and artificial
+intelligence~\cite{mit600,mit6034}: Python, search algorithms, game search,
+nearest-neighbor learning, decision trees, neural networks, and support vector
+machines. Their related subjects provide opportunities to explore connections
+across videos.
+
+Saved caption transcripts serve as the source material for the recorded
+experiments. Each system receives the same transcript for a given lecture, keeping
+the input consistent across model comparisons. Visual information is available
+only when described in the spoken content.
+
+\subsection{Language Models}
+The local configurations use DeepSeek-R1-Distill-Qwen models with 1.5 billion,
+7 billion, and 14 billion parameters~\cite{deepseek}. All three use Q4\_K\_M quantized weights to
+reduce the memory required for local inference~\cite{gguf}. Comparing different sizes within
+the same model family provides a way to examine how model size affects the
+operation of the pipeline.
+
+OpenAI provides a hosted comparison through its Responses API~\cite{openai}.
+All configurations use pretrained models with prompting and retrieval;
+the local configurations operate without paid API calls.
+
+\subsection{Study-Guide Generation}
+Extract identifies topics, explanations, details, and examples from
+transcript passages. These extracted records retain references to the source text.
+Consolidate groups the topics into an organized structure while
+preserving their explanations and examples.
+
+Review records potential issues separately for inspection, while the
+organized content proceeds to Format. This final stage presents readable
+sections using paragraphs, lists, code, and mathematical notation where appropriate.
+
+\subsection{Concept Graph}
+Extracted topics provide the starting concepts for graph construction. The
+BGE-base-en-v1.5 embedding model~\cite{bge} represents text as numerical vectors
+whose similarity identifies candidate topics for the language model to examine.
+The language model decides
+whether candidates describe equivalent concepts that should be merged and whether
+relationships should connect the remaining concepts. Associated statements,
+examples, and source passages remain attached through merges.
+
+The graph browser lets users navigate these concepts and their relationships
+across lectures.
+
+\subsection{Retrieval and Question Answering}
+Model only supplies the question without passages from the collection.
+Retrieval-augmented generation (RAG) uses BGE embeddings to compare
+the question with indexed transcript passages
+and retrieve relevant text across the library. Graph only retrieves
+concept-linked source passages through the graph and its relationships. The combined
+RAG + graph mode brings together direct transcript matches and
+additional passages reached through graph connections.
+
+In the retrieval modes, selected passages are supplied to the language model as
+context for its answer, following the retrieval-augmented generation
+approach~\cite{rag}. The interface displays source references as clickable
+citations for inspecting passages and opening the original video.
+
+Figure~\ref{fig:pipeline} in Appendix~\ref{app:pipeline} shows how these components connect.
+
+\section{Experimental Setup}
+\label{sec:experiments}
+Table~\ref{tab:experiments} summarizes the recorded comparisons.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Recorded comparison configurations. Five additional guide attempts
+  are archived outside this comparison cohort.}
+  \label{tab:experiments}
+  \begin{tabularx}{\linewidth}{@{}lXl@{}}
+    \toprule
+    Experiment & Configuration & Comparison size \\
+    \midrule
+    Guides & 10 lectures $\times$ 4 systems $\times$ 5 attempts & 200 attempts \\
+    Graphs & System-specific extractions across all 10 lectures & 4 system graphs \\
+    Q\&A & 120 questions $\times$ 4 systems $\times$ 4 modes & 1,920 attempts \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Study-Guide Comparison}
+Repeated guide attempts measured variation between runs. The local runs used
+seeds 42--46, while the OpenAI repetitions were unseeded. Failed attempts
+remained part of the experiment.
+
+The three local models used the same transcript preparation, prompts, output
+schemas, temperature of 0.6, and 32,768-token context setting. The OpenAI guide
+configuration used the recorded model identifiers \texttt{gpt-5.6-luna} for
+extraction and formatting and \texttt{gpt-5.6-terra} for consolidation and review~\cite{openai}.
+It used low reasoning effort and the API's default temperature behavior.
+
+\subsection{Graph Comparison}
+Each system's graph used its own first completed guide extraction for every
+lecture, so the comparison captures differences in both extraction and graph
+construction. Local graph decisions used seed 42. With one completed graph per
+system, the comparison describes structure and cross-lecture connections rather
+than variation across repeated builds.
+
+\subsection{Question-Answering Comparison}
+Each lecture contributed three questions in each of four categories:
+\textbf{lecture details, understanding, application, and connections}.
+All connection questions involved material from at least two lectures.
+
+The questions were developed from the saved lecture captions, and identical
+wording was used across all systems and answering modes.
+
+Each question--system--mode combination received one attempt. Local answers used
+seed 42; OpenAI answers were unseeded and used the Luna configuration.
+
+Retrieval modes supplied up to six source passages, and answer generation used
+a 3,000-token output budget. The combined mode used three direct passages and up to three additional
+passages obtained through graph connections, with direct retrieval filling unused
+slots. Input-token counts varied with passage length.
+
+\subsection{Execution Conditions}
+Local inference ran on a Windows workstation with an NVIDIA RTX 3090 Ti GPU with
+24 GB of video memory. Local Q\&A attempts ran sequentially, while OpenAI Q\&A
+used up to seven concurrent workers. Local and API activity could overlap,
+creating possible contention for shared CPU resources.
+
+Timings measure individual attempts, not total batch duration. Failed Q\&A
+attempts were retained without automatic retries.
+
+\subsection{Measurements and Recorded Outputs}
+For the overall guide-time comparison, completed
+runs are averaged within each lecture before averaging across lectures, giving
+each lecture equal weight. Total guide time includes model loading and cleanup;
+individual stage timings exclude model loading. Guide length is measured as a
+percentage of transcript word count, excluding attribution and reference lines,
+and averaged across completed guides.
+
+Q\&A summaries report completed and failed attempts, failure percentage, and
+median elapsed time among completed attempts with recorded timing.
+
+API costs were estimated from recorded token usage and the prices recorded for
+the experiments, including available usage from failed attempts. Local hardware
+and electricity costs were not measured.
+
+Prompts, intermediate responses, generated outputs, retrieved passages, timings,
+and failure records were preserved with the dataset. Completion indicates that an attempt finished successfully within
+the pipeline; it does not establish the factual correctness of its content.
+
+\section{Results and Discussion}
+\subsection{Guide Generation}
+Guide generation showed a tradeoff between speed and completion
+(Figure~\ref{fig:guides}). The 1.5B model produced completed guides fastest,
+averaging 1.13 minutes, but completed only 28 of its 50 attempts. The 7B model
+completed 46 attempts at an average of 3.01 minutes. Both 14B and OpenAI completed
+all 50 attempts, averaging 4.55 and 2.45 minutes, respectively.
+
+All 26 failed guide attempts recorded an output-token-limit error. The 1.5B
+model's short completion time therefore needs to be considered alongside its
+44\% failure rate.
+
+The systems also differed in output length. Completed guides averaged 8.9\%
+of transcript length for 1.5B, 19.9\% for 7B, 16.1\% for 14B, and 46.3\% for
+OpenAI. Increasing local model size did not consistently increase guide length:
+7B produced longer guides on average than 14B and showed several unusually long
+outputs. OpenAI generally produced more extensive guides, while the local
+systems condensed the transcripts more heavily.
+
+The estimated API cost for the 50 OpenAI guides was \$5.50, approximately
+\$0.11 per guide.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/02-guide-comparison.pdf}
+  \caption{Guide generation time (A) and relative length (B). Dots represent
+  completed attempts; narrow vertical lines in A span repetitions of one lecture.
+  Black diamonds mark the means defined in Section~\ref{sec:experiments}.
+  Completion counts appear below each system.}
+  \label{fig:guides}
+\end{figure}
+
+\subsection{Concept Graphs}
+Figure~\ref{fig:graphs} in Appendix~\ref{app:graphs} shows the resulting graph structures and counts. The
+1.5B system consolidated 118 concept candidates into 18 concepts, whereas OpenAI
+retained 261 of its 273 candidates. This produced different levels of detail
+for navigating the collection, with 1.5B concentrating the material into relatively
+few concepts and OpenAI retaining a more extensive set of distinct entries.
+
+A larger graph did not necessarily contain more relationships connecting
+separate lecture sources. Counting relationships whose endpoint concepts shared
+no source lecture, the systems produced 4, 64, 72, and 51 such relationships
+for 1.5B, 7B, 14B, and OpenAI, respectively. Thus, 14B led this cross-lecture
+measure despite OpenAI's larger graph. Organizing material
+within a resource and connecting material across resources are different functions.
+
+\subsection{Question Answering}
+Across all answering modes, failure rates for 1.5B, 7B, 14B, and OpenAI were
+6.46\%, 2.71\%, 2.29\%, and 0.21\%, respectively. Median elapsed times for
+completed answers were 6.19 seconds for 1.5B, 11.61 seconds for 7B,
+20.14 seconds for 14B, and 7.34 seconds for OpenAI.
+
+Moving from 7B to 14B increased median answer time by about 73\% while adding
+two completed attempts. OpenAI combined the highest
+completion rate with response times closer to those of the smallest local
+model.
+
+Model-only answering had the lowest median response time for every system
+(Figure~\ref{fig:qa}). Retrieval modes increased elapsed time, but their effect
+on completion varied: RAG and RAG + graph increased failures for 1.5B but
+reduced them for 14B compared with model-only answering.
+
+Of the 56 failed attempts, 54 recorded an output-token-limit error. The remaining
+failures were one file-write access error and one incomplete API response.
+Inspection of saved partial outputs from failed guide and Q\&A attempts revealed
+repetitive generation. Examples included repeated words and long sequences of
+newline escapes that continued until the output budget was exhausted. These
+failures show that a token-limit error can reflect a model getting stuck in
+repetitive output, rather than simply needing more space to finish an explanation.
+Increasing the output limit alone would not necessarily resolve that behavior.
+
+The estimated API cost for all 480 OpenAI Q\&A attempts was approximately
+\$0.59.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/04-qa-comparison.pdf}
+  \caption{Q\&A median completed-answer time (A) and failure percentage (B).
+  Failure counts are shown within each cell.}
+  \label{fig:qa}
+\end{figure}
+
+\section{Feedback, Limitations, and Conclusion}
+\subsection{Feedback Incorporated}
+In response to feedback, I replaced class lectures with licensed MIT
+OpenCourseWare material, expanded the original OpenAI-only implementation to
+include local models, and added comparisons of answering modes, failure rates,
+and processing times. These changes made the project shareable and allowed its
+practical behavior to be examined across configurations.
+
+\subsection{Limitations and Future Work}
+The computing-focused collection and single local hardware setup limit how far
+these findings can be generalized to other subjects and devices.
+
+One direction for further work is to test whether smaller generation tasks make
+the local models more viable. Extraction already processes the transcript in
+batches, and formatting operates by topic. Further experiments could extend
+batching to the remaining stages or reduce the amount of material handled in
+each request. The aim would be to improve completion and reduce repetitive
+generation while retaining connections between topics.
+
+Another direction is to extend the workflow toward the full version's use of
+optical character recognition (OCR) to capture visual information. OCR could
+recover text from slides and video frames, while vision models could potentially
+help interpret diagrams and demonstrations.
+
+Future work would also expand ingestion to additional video platforms and to
+articles, research papers, and other text documents. Bringing these resources
+into the same library would let users ask questions and explore connections
+across different media while retaining links to the original sources.
+
+\subsection{Conclusion}
+In my assessment, 14B was the strongest local option overall, but its performance
+did not justify the hardware demands for this project. OpenAI produced
+substantially better outputs in my review of the examples; combined with the
+measured speed and cost, that made it the more practical choice for this workload.
+
+I was nevertheless surprised by how much the 14-billion-parameter model could
+accomplish, which makes further experimentation with smaller models worthwhile.
+
+The source code and saved experiment data are available in the
+\href{https://github.com/Matt-C-Portfolio/study-desk-lite}{project repository}.
+The \href{https://matt-c-portfolio.github.io/study-desk-lite/}{static demonstration}
+provides access to saved results without local installation.
+
+\clearpage
+\begin{thebibliography}{9}
+  \bibitem{ocw-license}
+  MIT OpenCourseWare.
+  \href{https://ocw.mit.edu/pages/privacy-and-terms-of-use/}{\textit{Privacy and Terms of Use}}.
+  Creative Commons,
+  \href{https://creativecommons.org/licenses/by-nc-sa/4.0/}{\textit{Attribution--NonCommercial--ShareAlike 4.0 International}}.
+  Accessed November 26, 2026.
+
+  \bibitem{mit600}
+  Eric Grimson and John Guttag.
+  \href{https://ocw.mit.edu/courses/6-00-introduction-to-computer-science-and-programming-fall-2008/}{\textit{6.00: Introduction to Computer Science and Programming}}.
+  MIT OpenCourseWare, Fall 2008. Lecture 1.
+
+  \bibitem{mit6034}
+  Patrick Henry Winston.
+  \href{https://ocw.mit.edu/courses/6-034-artificial-intelligence-fall-2010/}{\textit{6.034: Artificial Intelligence}}.
+  MIT OpenCourseWare, Fall 2010 collection.
+  Selected videos: lectures 1, 4, 5, 6, 10, 11, 12A, 12B, and 16.
+
+  \bibitem{deepseek}
+  DeepSeek-AI et al.
+  \href{https://arxiv.org/abs/2501.12948}{\textit{DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning}}.
+  arXiv:2501.12948, 2025.
+  \href{https://github.com/deepseek-ai/DeepSeek-R1}{Official model repository}.
+
+  \bibitem{gguf}
+  Bartowski.
+  \textit{DeepSeek-R1-Distill-Qwen GGUF quantizations}:
+  \href{https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-1.5B-GGUF}{1.5B},
+  \href{https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-7B-GGUF}{7B}, and
+  \href{https://huggingface.co/bartowski/DeepSeek-R1-Distill-Qwen-14B-GGUF}{14B}.
+  Hugging Face model repositories. Q4\_K\_M files used;
+  revisions and checksums are recorded in the project repository.
+  Accessed November 26, 2026.
+
+  \bibitem{openai}
+  OpenAI. \textit{API documentation}:
+  \href{https://developers.openai.com/api/reference/resources/responses/methods/create}{Create a model response},
+  \href{https://developers.openai.com/api/docs/models/gpt-5.6-luna}{GPT-5.6 Luna}, and
+  \href{https://developers.openai.com/api/docs/models/gpt-5.6-terra}{GPT-5.6 Terra}.
+  Accessed November 26, 2026.
+
+  \bibitem{bge}
+  Beijing Academy of Artificial Intelligence.
+  \href{https://huggingface.co/BAAI/bge-base-en-v1.5}{\textit{BGE-base-en-v1.5: Model Card}}.
+  Hugging Face. Accessed November 26, 2026.
+
+  \bibitem{rag}
+  Patrick Lewis et al.
+  \href{https://arxiv.org/abs/2005.11401}{\textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}}.
+  Advances in Neural Information Processing Systems, 2020.
+  arXiv:2005.11401.
+\end{thebibliography}
+
+\clearpage
+\appendix
+\counterwithin{figure}{section}
+\section{System Pipeline}
+\label{app:pipeline}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/01-pipeline.pdf}
+  \caption{Study Desk Lite's guide-generation and retrieval paths.}
+  \label{fig:pipeline}
+\end{figure}
+\clearpage
+\section{Concept Graph Comparison}
+\label{app:graphs}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/03-graph-comparison.pdf}
+  \caption{Concept graphs built from each system's selected extractions. Node size,
+  lecture positions, and layout rules are consistent across panels. Nodes are
+  colored and grouped by the lecture supplying the most attached statements;
+  dark outlines identify concepts containing statements from multiple lectures.
+  Lines show relationships, with direction omitted for readability. Counts
+  include active concepts and saved relationship records between them.}
+  \label{fig:graphs}
+\end{figure}
+
+\end{document}

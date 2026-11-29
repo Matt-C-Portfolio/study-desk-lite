@@ -1,0 +1,396 @@
+{
+  "definitions": {
+    "guide_time": "Mean completed-run time per lecture, averaged equally over lectures.",
+    "guide_ratio": "Mean individual completed-guide / transcript word-count percentages; app word-count rules.",
+    "relationships": "Saved edge records with both endpoints active, matching the application comparison.",
+    "cross_lecture_relationships": "Edges whose endpoint concepts share no source lecture.",
+    "qa_time": "Median elapsed seconds of completed attempts."
+  },
+  "guides": {
+    "1.5B": {
+      "attempts": 50,
+      "completed": 28,
+      "failed": 22,
+      "lecture_weighted_mean_minutes": 1.1270499999999999,
+      "mean_length_percent": 8.881609286310221,
+      "min_seconds": 45.7,
+      "max_seconds": 119.7,
+      "estimated_api_cost_usd": 0,
+      "missing_api_cost": 0,
+      "failures": [
+        {
+          "video": 1,
+          "run": 3,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 1,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 1,
+          "run": 5,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 2,
+          "run": 8,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 3,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 3,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 3,
+          "run": 5,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 4,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 4,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 5,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 6,
+          "run": 3,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 6,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 6,
+          "run": 5,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 7,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 7,
+          "run": 2,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 9,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 9,
+          "run": 2,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 9,
+          "run": 3,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 9,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 10,
+          "run": 2,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 10,
+          "run": 3,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 10,
+          "run": 4,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        }
+      ]
+    },
+    "7B": {
+      "attempts": 50,
+      "completed": 46,
+      "failed": 4,
+      "lecture_weighted_mean_minutes": 3.0100666666666664,
+      "mean_length_percent": 19.920022872097842,
+      "min_seconds": 114.6,
+      "max_seconds": 434.7,
+      "estimated_api_cost_usd": 0,
+      "missing_api_cost": 0,
+      "failures": [
+        {
+          "video": 2,
+          "run": 2,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 4,
+          "run": 2,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 5,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        },
+        {
+          "video": 8,
+          "run": 1,
+          "detail": "Model output hit its token limit. Partial output is saved."
+        }
+      ]
+    },
+    "14B": {
+      "attempts": 50,
+      "completed": 50,
+      "failed": 0,
+      "lecture_weighted_mean_minutes": 4.552966666666666,
+      "mean_length_percent": 16.10608538367227,
+      "min_seconds": 189.9,
+      "max_seconds": 507.9,
+      "estimated_api_cost_usd": 0,
+      "missing_api_cost": 0,
+      "failures": []
+    },
+    "openai": {
+      "attempts": 50,
+      "completed": 50,
+      "failed": 0,
+      "lecture_weighted_mean_minutes": 2.4493,
+      "mean_length_percent": 46.34957856459559,
+      "min_seconds": 120.4,
+      "max_seconds": 206.1,
+      "estimated_api_cost_usd": 5.504337199999999,
+      "missing_api_cost": 0,
+      "failures": []
+    }
+  },
+  "graphs": {
+    "1.5B": {
+      "build": 6,
+      "concepts": 18,
+      "starting_concepts": 118,
+      "relationships": 26,
+      "cross_lecture_relationships": 4,
+      "isolated_concepts": 0,
+      "elapsed_seconds": 101.8
+    },
+    "7B": {
+      "build": 7,
+      "concepts": 112,
+      "starting_concepts": 196,
+      "relationships": 195,
+      "cross_lecture_relationships": 64,
+      "isolated_concepts": 2,
+      "elapsed_seconds": 611.7
+    },
+    "14B": {
+      "build": 8,
+      "concepts": 168,
+      "starting_concepts": 205,
+      "relationships": 254,
+      "cross_lecture_relationships": 72,
+      "isolated_concepts": 15,
+      "elapsed_seconds": 1143.2
+    },
+    "openai": {
+      "build": 9,
+      "concepts": 261,
+      "starting_concepts": 273,
+      "relationships": 383,
+      "cross_lecture_relationships": 51,
+      "isolated_concepts": 10,
+      "elapsed_seconds": 746.1
+    }
+  },
+  "qa": {
+    "1.5B/plain": {
+      "attempts": 120,
+      "completed": 115,
+      "failed": 5,
+      "failure_percent": 4.166666666666667,
+      "median_seconds": 4.34,
+      "estimated_api_cost_usd": 0
+    },
+    "1.5B/rag": {
+      "attempts": 120,
+      "completed": 110,
+      "failed": 10,
+      "failure_percent": 8.333333333333334,
+      "median_seconds": 6.365,
+      "estimated_api_cost_usd": 0
+    },
+    "1.5B/graph_only": {
+      "attempts": 120,
+      "completed": 115,
+      "failed": 5,
+      "failure_percent": 4.166666666666667,
+      "median_seconds": 6.67,
+      "estimated_api_cost_usd": 0
+    },
+    "1.5B/graph": {
+      "attempts": 120,
+      "completed": 109,
+      "failed": 11,
+      "failure_percent": 9.166666666666666,
+      "median_seconds": 6.61,
+      "estimated_api_cost_usd": 0
+    },
+    "1.5B/all": {
+      "attempts": 480,
+      "completed": 449,
+      "failed": 31,
+      "failure_percent": 6.458333333333333,
+      "median_seconds": 6.19,
+      "estimated_api_cost_usd": 0
+    },
+    "7B/plain": {
+      "attempts": 120,
+      "completed": 119,
+      "failed": 1,
+      "failure_percent": 0.8333333333333334,
+      "median_seconds": 9.89,
+      "estimated_api_cost_usd": 0
+    },
+    "7B/rag": {
+      "attempts": 120,
+      "completed": 119,
+      "failed": 1,
+      "failure_percent": 0.8333333333333334,
+      "median_seconds": 11.77,
+      "estimated_api_cost_usd": 0
+    },
+    "7B/graph_only": {
+      "attempts": 120,
+      "completed": 114,
+      "failed": 6,
+      "failure_percent": 5.0,
+      "median_seconds": 12.035,
+      "estimated_api_cost_usd": 0
+    },
+    "7B/graph": {
+      "attempts": 120,
+      "completed": 115,
+      "failed": 5,
+      "failure_percent": 4.166666666666667,
+      "median_seconds": 12.3,
+      "estimated_api_cost_usd": 0
+    },
+    "7B/all": {
+      "attempts": 480,
+      "completed": 467,
+      "failed": 13,
+      "failure_percent": 2.7083333333333335,
+      "median_seconds": 11.61,
+      "estimated_api_cost_usd": 0
+    },
+    "14B/plain": {
+      "attempts": 120,
+      "completed": 116,
+      "failed": 4,
+      "failure_percent": 3.3333333333333335,
+      "median_seconds": 18.915,
+      "estimated_api_cost_usd": 0
+    },
+    "14B/rag": {
+      "attempts": 120,
+      "completed": 118,
+      "failed": 2,
+      "failure_percent": 1.6666666666666667,
+      "median_seconds": 19.85,
+      "estimated_api_cost_usd": 0
+    },
+    "14B/graph_only": {
+      "attempts": 120,
+      "completed": 117,
+      "failed": 3,
+      "failure_percent": 2.5,
+      "median_seconds": 20.48,
+      "estimated_api_cost_usd": 0
+    },
+    "14B/graph": {
+      "attempts": 120,
+      "completed": 118,
+      "failed": 2,
+      "failure_percent": 1.6666666666666667,
+      "median_seconds": 21.155,
+      "estimated_api_cost_usd": 0
+    },
+    "14B/all": {
+      "attempts": 480,
+      "completed": 469,
+      "failed": 11,
+      "failure_percent": 2.2916666666666665,
+      "median_seconds": 20.14,
+      "estimated_api_cost_usd": 0
+    },
+    "openai/plain": {
+      "attempts": 120,
+      "completed": 120,
+      "failed": 0,
+      "failure_percent": 0.0,
+      "median_seconds": 6.655,
+      "estimated_api_cost_usd": 0.10260900000000005
+    },
+    "openai/rag": {
+      "attempts": 120,
+      "completed": 120,
+      "failed": 0,
+      "failure_percent": 0.0,
+      "median_seconds": 6.744999999999999,
+      "estimated_api_cost_usd": 0.1545678
+    },
+    "openai/graph_only": {
+      "attempts": 120,
+      "completed": 119,
+      "failed": 1,
+      "failure_percent": 0.8333333333333334,
+      "median_seconds": 8.34,
+      "estimated_api_cost_usd": 0.17117020000000005
+    },
+    "openai/graph": {
+      "attempts": 120,
+      "completed": 120,
+      "failed": 0,
+      "failure_percent": 0.0,
+      "median_seconds": 8.11,
+      "estimated_api_cost_usd": 0.1665222000000001
+    },
+    "openai/all": {
+      "attempts": 480,
+      "completed": 479,
+      "failed": 1,
+      "failure_percent": 0.20833333333333334,
+      "median_seconds": 7.34,
+      "estimated_api_cost_usd": 0.5948691999999999
+    }
+  },
+  "qa_failure_types": {
+    "output token limit": 54,
+    "file-write access error": 1,
+    "incomplete API response": 1
+  }
+}
